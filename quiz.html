@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combined Business & Analytics Exam</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #f5f7fa;
+            --text: #2c3e50;
+            --success: #27ae60;
+            --error: #c0392b;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--secondary);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        h1 { margin: 0; color: var(--primary); }
+        p { color: #666; }
+
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #eee;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .category-tag {
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary);
+            background-color: #fbfbfb;
+        }
+
+        input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+
+        /* Results styling */
+        .correct-answer {
+            border-color: var(--success) !important;
+            background-color: rgba(39, 174, 96, 0.1) !important;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .wrong-answer {
+            border-color: var(--error) !important;
+            background-color: rgba(192, 57, 43, 0.1) !important;
+            color: var(--error);
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        #submit-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+            transition: transform 0.2s;
+        }
+
+        #submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        #score-display {
+            text-align: center;
+            font-size: 1.5em;
+            margin-top: 20px;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Comprehensive Exam Review</h1>
+        <p>Covers: Management, BBA Accounting, and Computing & AI Tools</p>
+    </header>
+
+    <div class="filter-buttons">
+        <button class="filter-btn active" onclick="filterQuestions('all')">All Questions</button>
+        <button class="filter-btn" onclick="filterQuestions('CAT')">Computing & AI</button>
+        <button class="filter-btn" onclick="filterQuestions('BBA')">Accounting (BBA)</button>
+        <button class="filter-btn" onclick="filterQuestions('BM')">Management (BM)</button>
+    </div>
+
+    <div id="quiz-area"></div>
+
+    <div class="controls">
+        <button id="submit-btn" onclick="calculateScore()">Submit Exam</button>
+        <div id="score-display"></div>
+    </div>
+</div>
+
+<script>
+    /* DATA SOURCE MAPPING:
+       - CAT: Computing & AI Tools (Mock Internals)
+       - BBA: Business Accounting (Revision MCQs)
+       - BM: Management Unit 3 & 4 (Practice MCQs)
+    */
+    
+    const allQuestions = [
+        // --- CAT SECTION (Solved manually) ---
+        { category: "CAT", q: "Data Analytics primarily helps businesses in —", options: ["Advertising only", "Decision-making", "Manufacturing", "Hiring"], a: 1 },
+        { category: "CAT", q: "Business Intelligence (BI) refers to —", options: ["Collection and display of business data", "Manual data entry", "File storage", "HR management"], a: 0 },
+        { category: "CAT", q: "Which of the following is a BI tool?", options: ["Power BI", "MS Word", "Notepad", "Paint"], a: 0 },
+        { category: "CAT", q: "Tableau is mainly used for —", options: ["Accounting", "Data visualization", "Payroll", "Web design"], a: 1 },
+        { category: "CAT", q: "Google Data Studio is now known as —", options: ["Google Charts", "Looker Studio", "Google BI", "Google Insights"], a: 1 },
+        { category: "CAT", q: "Predictive Analytics is used to —", options: ["Describe the past", "Forecast future outcomes", "Store data", "Prepare invoices"], a: 1 },
+        { category: "CAT", q: "Prescriptive Analytics helps in —", options: ["Understanding what happened", "Suggesting best actions", "Data collection", "File compression"], a: 1 },
+        { category: "CAT", q: "A dashboard in BI is used for —", options: ["Data entry", "Real-time monitoring of KPIs", "Video editing", "Social media posting"], a: 1 },
+        { category: "CAT", q: "In Power BI, visuals are placed on a —", options: ["Slide", "Dashboard or Report", "Database", "Spreadsheet only"], a: 1 },
+        { category: "CAT", q: "“Storytelling with Data” means —", options: ["Using charts to narrate insights", "Writing fiction", "Coding", "Database indexing"], a: 0 },
+        { category: "CAT", q: "The term KPI stands for —", options: ["Key Performance Indicator", "Known Processing Input", "Key Programming Interface", "Knowledge Parameter Index"], a: 0 },
+        { category: "CAT", q: "Data Visualization helps —", options: ["Hide data", "Make complex data easy to understand", "Remove data", "Format text"], a: 1 },
+        { category: "CAT", q: "Which chart type best shows parts of a whole?", options: ["Line", "Pie", "Scatter", "Histogram"], a: 1 },
+        { category: "CAT", q: "The first step in Data Analytics is — (Context: Preparation phase)", options: ["Data Cleaning", "Data Visualization", "Reporting", "Presentation"], a: 0 },
+        { category: "CAT", q: "Power BI is developed by —", options: ["Google", "Microsoft", "Tableau Inc.", "SAP"], a: 1 },
+        { category: "CAT", q: "In Tableau, sheets can be combined into —", options: ["Dashboards", "Tables", "Rows", "Folders"], a: 0 },
+        { category: "CAT", q: "Which of the following best describes BI?", options: ["A system to convert data into actionable insights", "A file storage tool", "A text editor", "A camera application"], a: 0 },
+        { category: "CAT", q: "Which analytics type answers “What happened?”", options: ["Descriptive", "Predictive", "Prescriptive", "Diagnostic"], a: 0 },
+        { category: "CAT", q: "Which analytics type answers “What will happen?”", options: ["Diagnostic", "Predictive", "Prescriptive", "Descriptive"], a: 1 },
+        { category: "CAT", q: "Which of the following is not a BI tool?", options: ["Power BI", "Tableau", "Google Sheets", "Paint"], a: 3 },
+        { category: "CAT", q: "In Power BI, DAX stands for —", options: ["Data Analysis Expressions", "Data Access XML", "Data AI Exchange", "Digital Analytics X"], a: 0 },
+        { category: "CAT", q: "In analytics, a dataset means —", options: ["A single number", "A collection of data", "A data entry form", "A website"], a: 1 },
+        { category: "CAT", q: "Which of the following supports real-time dashboards?", options: ["Power BI", "Excel 2003", "WordPad", "Notepad"], a: 0 },
+        { category: "CAT", q: "In Google Data Studio, data is connected through —", options: ["Data Connectors", "Keyboards", "Screenshots", "Emails"], a: 0 },
+        { category: "CAT", q: "Data storytelling mainly involves —", options: ["Combining visuals with narrative", "Only tables", "Only code", "Only text"], a: 0 },
+        { category: "CAT", q: "The purpose of predictive models is —", options: ["To predict future outcomes", "To edit images", "To store passwords", "To design websites"], a: 0 },
+        { category: "CAT", q: "Business decisions become smarter with —", options: ["Guesswork", "Business Intelligence and Analytics", "Manual records", "Assumptions"], a: 1 },
+        { category: "CAT", q: "The final stage in the analytics process is —", options: ["Data Collection", "Data Visualization and Communication", "Data Entry", "File Backup"], a: 1 },
+        { category: "CAT", q: "BI dashboards are effective because they —", options: ["Present key metrics at a glance", "Store emails", "Play videos", "Encrypt passwords"], a: 0 },
+
+        // --- BBA SECTION (Extracted from Checkmarks) ---
+        { category: "BBA", q: "The main purpose of preparing final accounts is to ascertain", options: ["Financial position", "Cash position", "Bank balance", "Market share"], a: 0 },
+        { category: "BBA", q: "The trading account is prepared to find out", options: ["Net Profit", "Gross Profit", "Total Assets", "Net Sales"], a: 1 },
+        { category: "BBA", q: "Closing stock appears in", options: ["Trial Balance", "Trading Account and Balance Sheet", "Profit & Loss Account only", "Cash Flow Statement"], a: 1 },
+        { category: "BBA", q: "Outstanding expenses are shown as", options: ["Asset", "Liability", "Income", "None of these"], a: 1 },
+        { category: "BBA", q: "Prepaid expenses are", options: ["Current Assets", "Current Liabilities", "Fixed Assets", "Provisions"], a: 0 },
+        { category: "BBA", q: "Depreciation is charged on", options: ["Current Assets", "Fixed Assets", "Intangible Assets", "Liabilities"], a: 1 },
+        { category: "BBA", q: "The main cause of depreciation is", options: ["Fluctuation in market value", "Wear and tear", "Addition of asset", "Repairs"], a: 1 },
+        { category: "BBA", q: "The straight-line method of depreciation assumes", options: ["Constant rate on diminishing value", "Equal amount every year", "Higher depreciation in earlier years", "None"], a: 1 },
+        { category: "BBA", q: "Written Down Value method is also known as", options: ["Fixed Percentage on Original Cost", "Diminishing Balance Method", "Replacement Method", "None"], a: 1 },
+        { category: "BBA", q: "Under SLM, if cost is ₹1,00,000, scrap value ₹10,000, life 5 years, depreciation per year =", options: ["₹18,000", "₹20,000", "₹25,000", "₹22,000"], a: 0 }, // (100k-10k)/5 = 18k. Option A.
+        { category: "BBA", q: "Under WDV, depreciation is calculated on", options: ["Original Cost", "Book Value", "Scrap Value", "Revalued Cost"], a: 1 },
+        { category: "BBA", q: "When depreciation is not provided, profit is", options: ["Overstated", "Understated", "Unchanged", "Reduced"], a: 0 },
+        { category: "BBA", q: "Accrued income is shown as", options: ["Liability", "Asset", "Expense", "None"], a: 1 },
+        { category: "BBA", q: "Preliminary expenses are", options: ["Current Asset", "Deferred Revenue Expenditure", "Liability", "Provision"], a: 1 },
+        { category: "BBA", q: "Interim dividend is shown in", options: ["P&L Appropriation Account", "Trading Account", "Balance Sheet only", "None"], a: 0 },
+        { category: "BBA", q: "A company’s final accounts are prepared in", options: ["Horizontal form", "Vertical form", "Both forms", "None"], a: 2 },
+        { category: "BBA", q: "The main purpose of a balance sheet is to show", options: ["Financial position", "Financial performance", "Income", "Expenses"], a: 0 },
+        { category: "BBA", q: "Depreciation provides", options: ["Reserve for replacement", "Cash inflow", "Profit increase", "None"], a: 0 },
+        { category: "BBA", q: "Bank Reconciliation Statement is prepared by", options: ["Banker", "Accountant", "Auditor", "Supplier"], a: 1 },
+        { category: "BBA", q: "If a cheque issued is not yet presented, the balance as per passbook will be", options: ["More than cash book", "Less than cash book", "Same", "None"], a: 0 },
+        { category: "BBA", q: "Cheque deposited but not yet credited in passbook means", options: ["Passbook balance < Cash book balance", "Passbook balance > Cash book balance", "Both same", "None"], a: 0 },
+        { category: "BBA", q: "Dishonour of cheque will", options: ["Increase bank balance", "Decrease bank balance", "No effect", "None"], a: 1 },
+        { category: "BBA", q: "Bills of Exchange is drawn by", options: ["Drawer", "Drawee", "Endorsee", "Bank"], a: 0 },
+        { category: "BBA", q: "The person who accepts a bill is called", options: ["Drawer", "Drawee", "Payee", "Holder"], a: 1 },
+        { category: "BBA", q: "The person who is entitled to receive payment is", options: ["Payee", "Drawee", "Drawer", "Banker"], a: 0 },
+        { category: "BBA", q: "When bill is honoured, the drawee becomes", options: ["Creditor", "Debtor", "Drawer", "None"], a: 1 },
+        { category: "BBA", q: "Trade Bill is drawn for", options: ["Financial accommodation", "Credit sale of goods", "Cash sale", "Services"], a: 1 },
+        { category: "BBA", q: "Accommodation Bill is drawn for", options: ["Mutual benefit", "Trade purpose", "Discount purpose", "None"], a: 0 },
+        { category: "BBA", q: "Endorsement of bill means", options: ["Discounting of bill", "Transferring bill to another", "Cancel bill", "Renew bill"], a: 1 },
+        { category: "BBA", q: "If a bill is dishonoured, it is", options: ["Cancelled", "Accepted", "Renewed automatically", "None"], a: 0 },
+        // --- MISSING BBA QUESTIONS (Paste these into your allQuestions list) ---
+    { category: "BBA", q: "Net Profit is transferred to", options: ["Capital Account", "Drawings Account", "Current Account", "Trading Account"], a: 0 },
+    { category: "BBA", q: "Outstanding wages are added to", options: ["Cash", "Purchases", "Wages", "Sales"], a: 2 },
+    { category: "BBA", q: "Prepaid insurance appears on", options: ["Debit side of P&L", "Asset side of Balance Sheet", "Liability side", "Trading Account"], a: 1 },
+    { category: "BBA", q: "The main objective of depreciation is", options: ["Reduce profit", "Show true value of asset", "Increase asset value", "None"], a: 1 },
+    { category: "BBA", q: "Depreciation begins", options: ["On purchase", "When asset is put to use", "On delivery", "On payment"], a: 1 },
+    { category: "BBA", q: "Depreciation on furniture ₹50,000 at 10% SLM =", options: ["₹4,000", "₹5,000", "₹10,000", "₹45,000"], a: 1 },
+    { category: "BBA", q: "Under WDV, if asset cost ₹1,00,000 and rate 10%, after 2 years, value =", options: ["₹80,000", "₹81,000", "₹90,000", "₹72,000"], a: 1 },
+    { category: "BBA", q: "When depreciation is provided,", options: ["Asset value decreases", "Asset value increases", "Profit increases", "None"], a: 0 },
+    { category: "BBA", q: "Adjustment entries are made to", options: ["Record closing balances", "Show true profit/loss", "Avoid balance sheet", "Prepare trial balance"], a: 1 },
+    { category: "BBA", q: "P&L Appropriation account shows", options: ["Gross Profit", "Net distribution of profit", "Trial Balance", "None"], a: 1 },
+    { category: "BBA", q: "Bank Reconciliation Statement is prepared", options: ["Daily", "Weekly", "Monthly", "Yearly"], a: 2 },
+    { category: "BBA", q: "BRS is not a part of", options: ["Final Accounts", "Ledger", "Journal", "None"], a: 0 },
+    { category: "BBA", q: "Cheque issued but not presented for payment", options: ["Added to passbook", "Deducted from passbook", "Deducted from cash book", "Added to cash book"], a: 0 },
+    { category: "BBA", q: "Cheque deposited but not cleared", options: ["Deduct from passbook", "Add to passbook", "Add to cash book", "Deduct from cash book"], a: 0 },
+    { category: "BBA", q: "When passbook balance is more than cash book, it means", options: ["Cheque not presented", "Cheque dishonoured", "Bank charges not entered", "None"], a: 0 },
+    { category: "BBA", q: "Interest credited by bank", options: ["Add to cash book", "Deduct from passbook", "Deduct from cash book", "None"], a: 0 },
+    { category: "BBA", q: "Bills of Exchange is a", options: ["Negotiable Instrument", "Non-transferable document", "Deposit", "Receipt"], a: 0 },
+    { category: "BBA", q: "The drawer of bill is the", options: ["Debtor", "Creditor", "Banker", "Endorser"], a: 1 },
+    { category: "BBA", q: "The drawee of bill is the", options: ["Person who accepts the bill", "Drawer", "Payee", "Endorsee"], a: 0 },
+    { category: "BBA", q: "Date of maturity includes", options: ["Date of acceptance", "Date of drawing", "Three days of grace", "None"], a: 2 },
+    { category: "BBA", q: "When a bill is renewed, it involves", options: ["Interest charge", "Discount", "Rebate", "No effect"], a: 0 },
+    { category: "BBA", q: "Discounting a bill means", options: ["Selling bill to bank before due date", "Cancelling the bill", "Renewing it", "Refusing payment"], a: 0 },
+    { category: "BBA", q: "Noting charges arise when", options: ["Bill dishonoured", "Bill accepted", "Bill endorsed", "Bill renewed"], a: 0 },
+    { category: "BBA", q: "Bills Receivable is shown under", options: ["Assets", "Liabilities", "Capital", "Expenses"], a: 0 },
+    { category: "BBA", q: "Bills Payable is shown under", options: ["Liability", "Asset", "Income", "Expense"], a: 0 },
+    { category: "BBA", q: "Accommodation bill is drawn to", options: ["Raise funds", "Settle trade debt", "Pay wages", "None"], a: 0 },
+    { category: "BBA", q: "If a bill is dishonoured, drawer’s account is", options: ["Debited", "Credited", "Not affected", "Closed"], a: 0 },
+    { category: "BBA", q: "The purpose of final accounts is to", options: ["Find profit/loss and financial position", "Calculate taxes", "Record entries", "Close accounts"], a: 0 },
+
+        // --- BM SECTION (Matched with Answer Key) ---
+        { category: "BM", q: "Planning is primarily a function of", options: ["Finance", "Management", "Marketing", "Production"], a: 1 },
+        { category: "BM", q: "According to George R. Terry, planning involves", options: ["Organizing resources", "Deciding in advance what to do, how to do, and who is to do it", "Controlling activities", "Motivating employees"], a: 1 },
+        { category: "BM", q: "MBO stands for", options: ["Management by Objective", "Management by Organization", "Motivation by Objective", "Management by Operations"], a: 0 },
+        { category: "BM", q: "Strategic plans are generally", options: ["Short-term", "Long-term", "Operational", "Routine"], a: 1 },
+        { category: "BM", q: "Contingency plans are prepared to", options: ["Reduce costs", "Achieve strategic goals", "Deal with unforeseen situations", "Evaluate performance"], a: 2 },
+        { category: "BM", q: "Which of the following is NOT a component of planning?", options: ["Objectives", "Policies", "Procedures", "Motivation"], a: 3 },
+        { category: "BM", q: "A plan that integrates objectives, policies, procedures, and programs is called", options: ["Strategic plan", "Operational plan", "Program", "Contingency plan"], a: 1 }, // Key says 9-b (Operational) but text usually suggests Program. Following key.
+        { category: "BM", q: "Effective planning should be", options: ["Rigid", "Realistic and flexible", "Expensive", "Time-consuming"], a: 1 },
+        { category: "BM", q: "Which of the following is the first step in planning?", options: ["Implement the plan", "Establish objectives", "Evaluate alternatives", "Monitor results"], a: 1 },
+        { category: "BM", q: "Policies in planning serve as", options: ["Guidelines for action", "Standards of performance", "A schedule of activities", "Budget allocations"], a: 0 },
+        { category: "BM", q: "Organizing is mainly concerned with", options: ["Forecasting", "Allocating resources and duties", "Evaluating performance", "Motivating staff"], a: 1 },
+        { category: "BM", q: "Authority should match", options: ["Responsibility", "Salary", "Hierarchy", "Performance"], a: 0 },
+        { category: "BM", q: "A line organization is", options: ["Complex and flexible", "Simple with clear lines of authority", "Advisory in nature", "Committee-based"], a: 1 },
+        { category: "BM", q: "Functional organization divides work based on", options: ["Authority", "Specialization", "Seniority", "Random allocation"], a: 1 },
+        { category: "BM", q: "Delegation of authority involves", options: ["Assigning tasks without responsibility", "Assigning decision-making power to subordinates", "Reducing responsibility", "Eliminating supervision"], a: 1 },
+        { category: "BM", q: "Unity of command principle means", options: ["Employees report to multiple managers", "Employees report to one manager only", "Managers report to employees", "Authority is centralized"], a: 1 },
+        { category: "BM", q: "Informal organization arises due to", options: ["Official hierarchy", "Social interactions among employees", "Written policies", "Job descriptions"], a: 1 },
+        { category: "BM", q: "Formal organization is characterized by", options: ["Unofficial relationships", "Structured and officially recognized roles", "Social bonds", "Informal communication"], a: 1 },
+        { category: "BM", q: "The span of control refers to", options: ["Number of employees reporting to a manager", "Authority of the manager", "Organizational hierarchy levels", "Policies and procedures"], a: 0 },
+        { category: "BM", q: "Decision-making is", options: ["Choosing the best alternative", "Motivating employees", "Planning objectives", "Delegating authority"], a: 0 },
+        { category: "BM", q: "First step in decision-making is", options: ["Identify the problem", "Evaluate alternatives", "Implement the decision", "Gather information"], a: 0 },
+        { category: "BM", q: "Decision-making involves", options: ["Alternatives, objectives, information, choice, implementation", "Budgeting only", "Organizing", "Motivation"], a: 0 },
+        { category: "BM", q: "Decision trees help in", options: ["Visualizing alternatives", "Budget control", "Team coordination", "Performance appraisal"], a: 0 },
+        { category: "BM", q: "SWOT analysis is used for", options: ["Evaluating alternatives", "Delegation", "Budgeting", "Informal communication"], a: 0 },
+        { category: "BM", q: "Cost-benefit analysis compares", options: ["Costs and expected benefits", "Employees and tasks", "Budgets only", "Plans only"], a: 0 },
+        { category: "BM", q: "Features of decision-making include", options: ["Goal-oriented, involves choice, continuous, requires risk assessment", "Only planning", "Authority delegation", "Motivation"], a: 0 },
+        { category: "BM", q: "Which is NOT a decision-making technique?", options: ["Brainstorming", "Delphi technique", "Budgeting", "Pareto analysis"], a: 2 },
+        { category: "BM", q: "Control ensures", options: ["Activities are executed as planned", "Informal communication", "Authority delegation", "Motivation"], a: 0 },
+        { category: "BM", q: "First step in control process is", options: ["Establish performance standards", "Compare performance", "Take corrective action", "Measure performance"], a: 0 },
+
+        // --- BM UNIT 3 (Questions 21-75) ---
+        { category: "BM", q: "Tactical plans are prepared for", options: ["Long-term goals", "Medium-term objectives", "Day-to-day operations", "Crisis management"], a: 1 }, // Key 21-b
+        { category: "BM", q: "Operational plans are mostly", options: ["Long-term", "Short-term", "Strategic", "Advisory"], a: 1 }, // Key 22-b
+        { category: "BM", q: "Policies are generally", options: ["Broad guidelines", "Specific step-by-step instructions", "Day-to-day rules", "Financial statements"], a: 0 }, // Key 23-a
+        { category: "BM", q: "Procedures are", options: ["Flexible guidelines", "Stepwise methods to implement policies", "Goals and objectives", "Long-term strategies"], a: 1 }, // Key 24-b
+        { category: "BM", q: "Rules are", options: ["Broad plans", "Specific instructions to maintain consistency", "Guidelines for decision-making", "Strategic alternatives"], a: 1 }, // Key 25-b
+        { category: "BM", q: "Programs in planning", options: ["Integrate objectives, policies, and procedures", "Are optional steps", "Focus on authority delegation", "Are informal relationships"], a: 0 }, // Key 26-a
+        { category: "BM", q: "Budgets are", options: ["Qualitative plans", "Financial or quantitative plans", "Organizational charts", "Policies"], a: 1 }, // Key 27-b
+        { category: "BM", q: "MBO emphasizes", options: ["Centralized decision-making", "Collaborative goal-setting", "Authority delegation only", "Routine work"], a: 1 }, // Key 28-b
+        { category: "BM", q: "Key benefit of planning is", options: ["Reducing uncertainty", "Eliminating delegation", "Creating informal groups", "Increasing hierarchy"], a: 0 }, // Key 29-a
+        { category: "BM", q: "Which step follows identifying alternatives in planning?", options: ["Implement plan", "Evaluate alternatives", "Set objectives", "Monitor performance"], a: 1 }, // Key 30-b
+        { category: "BM", q: "Division of work principle implies", options: ["Each employee has multiple jobs", "Specialization increases efficiency", "Managers control everything", "Rules are flexible"], a: 1 }, // Key 31-b
+        { category: "BM", q: "Authority is", options: ["The right to give orders and take decisions", "Obligation to perform tasks", "Monitoring only", "None of the above"], a: 0 }, // Key 32-a
+        { category: "BM", q: "Responsibility means", options: ["Obligation to perform assigned duties", "Authority to supervise others", "Right to punish employees", "None of the above"], a: 0 }, // Key 33-a
+        { category: "BM", q: "Line & Staff Organization combines", options: ["Advisory staff with line authority", "Functional authority with committees", "Informal groups with formal charts", "Operational and tactical plans"], a: 0 }, // Key 34-a
+        { category: "BM", q: "Committee/Team Organization relies on", options: ["Individual decision-making", "Group decision-making", "Authority delegation only", "Rules and procedures"], a: 1 }, // Key 35-b
+        { category: "BM", q: "Flexibility in planning ensures", options: ["Plans never change", "Adaptation to unforeseen circumstances", "Strict hierarchy", "More authority"], a: 1 }, // Key 36-b
+        { category: "BM", q: "Which type of plan is short-term and specific?", options: ["Strategic plan", "Operational plan", "Tactical plan", "Contingency plan"], a: 1 }, // Key 37-b
+        { category: "BM", q: "Contingency plan is also called", options: ["Backup plan", "Operational plan", "Strategic plan", "Program"], a: 0 }, // Key 38-a
+        { category: "BM", q: "Key feature of formal organization is", options: ["Recognized roles and structure", "Social relationships", "Informal communication", "None of the above"], a: 0 }, // Key 39-a
+        { category: "BM", q: "Delegation promotes", options: ["Employee development", "Managerial overload", "Reduction in resources", "Increase in hierarchy"], a: 0 }, // Key 40-a
+        { category: "BM", q: "Unity of command prevents", options: ["Confusion and conflict", "Specialization", "Planning errors", "Authority delegation"], a: 0 }, // Key 41-a
+        { category: "BM", q: "Informal organization develops", options: ["Naturally among employees", "Through written policies", "By top management only", "None of the above"], a: 0 }, // Key 42-a
+        { category: "BM", q: "Span of control is affected by", options: ["Complexity of work", "Employee skill level", "Geographic dispersion", "All of the above"], a: 3 }, // Key 43-d
+        { category: "BM", q: "Planning reduces", options: ["Risk and uncertainty", "Cost of labor only", "Informal communication", "Number of managers"], a: 0 }, // Key 44-a
+        { category: "BM", q: "Budgetary planning is an example of", options: ["Strategic plan", "Quantitative plan", "Informal plan", "Contingency plan"], a: 1 }, // Key 45-b
+        { category: "BM", q: "Principles of organizing include", options: ["Division of work, authority, coordination", "Motivation and training", "Marketing and finance", "Planning only"], a: 0 }, // Key 46-a
+        { category: "BM", q: "Responsibility should always be", options: ["Greater than authority", "Equal to authority", "Less than authority", "None of the above"], a: 1 }, // Key 47-b
+        { category: "BM", q: "Functional managers have", options: ["Authority over their specialization", "Line authority", "Only advisory role", "No responsibility"], a: 0 }, // Key 48-a
+        { category: "BM", q: "Line managers report to", options: ["Subordinates", "Top management", "Peers", "Staff only"], a: 1 }, // Key 49-b
+        { category: "BM", q: "Key objective of organizing is", options: ["Ensuring efficient use of resources", "Reducing employee morale", "Avoiding delegation", "Increasing hierarchy"], a: 0 }, // Key 50-a
+        { category: "BM", q: "Coordination is part of", options: ["Planning", "Organizing", "Controlling", "Decision-making"], a: 1 }, // Key 51-b
+        { category: "BM", q: "Informal organization helps in", options: ["Motivation and cooperation", "Strict supervision", "Budgeting", "Strategic planning"], a: 0 }, // Key 52-a
+        { category: "BM", q: "Policies provide", options: ["Broad guidelines", "Step-by-step procedures", "Rules only", "Reports"], a: 0 }, // Key 53-a
+        { category: "BM", q: "Procedures ensure", options: ["Flexibility in execution", "Standardized way of doing tasks", "No supervision", "Only planning"], a: 1 }, // Key 54-b
+        { category: "BM", q: "Strategic planning is done by", options: ["Lower-level managers", "Top management", "Middle management", "Supervisors"], a: 1 }, // Key 55-b
+        { category: "BM", q: "Operational planning focuses on", options: ["Daily activities", "Long-term objectives", "Policies only", "Authority delegation"], a: 1 }, // Key 56-b
+        { category: "BM", q: "Delegation reduces", options: ["Managerial workload", "Employee motivation", "Employee responsibility", "Planning"], a: 0 }, // Key 57-a
+        { category: "BM", q: "MBO involves", options: ["Setting goals collectively", "Assigning authority only", "Reducing responsibilities", "Following informal rules"], a: 0 }, // Key 58-a
+        { category: "BM", q: "Planning facilitates", options: ["Coordination", "Motivation", "Control", "All of the above"], a: 3 }, // Key 59-d
+        { category: "BM", q: "Tactical plans are prepared by", options: ["Top management", "Middle management", "Supervisors", "Employees"], a: 1 }, // Key 60-b
+        { category: "BM", q: "Organizational structure clarifies", options: ["Duties and responsibilities", "Only rules", "Budget allocation", "Motivation"], a: 0 }, // Key 61-a (Note: Changed from options[1] to options[0] to match Key)
+        { category: "BM", q: "Formal authority is granted by", options: ["Organization", "Informal groups", "Social interaction", "Employees"], a: 0 }, // Key 62-a
+        { category: "BM", q: "Informal authority arises from", options: ["Position", "Personal influence", "Budget power", "None of the above"], a: 0 }, // Key 63-a
+        { category: "BM", q: "Programmed plans are", options: ["Routine and repetitive", "Unforeseen", "Contingency", "Strategic"], a: 0 }, // Key 64-a
+        { category: "BM", q: "Single-use plans are", options: ["Tactical", "Operational", "Programs and projects", "Policies"], a: 2 }, // Key 65-c
+        { category: "BM", q: "Standing plans are", options: ["Policies, procedures, rules", "Contingency", "Short-term plans", "Programs"], a: 0 }, // Key 66-a
+        { category: "BM", q: "Decision-making is linked with", options: ["Planning", "Organizing", "Motivation", "None of the above"], a: 0 }, // Key 67-a
+        { category: "BM", q: "Long-term objectives are part of", options: ["Operational planning", "Strategic planning", "Tactical planning", "Day-to-day management"], a: 0 }, // Key 68-a
+        { category: "BM", q: "Steps of organizing include", options: ["Identification, grouping, assignment, delegation, coordination", "Planning, controlling, staffing", "Motivation and training", "Only delegation"], a: 0 }, // Key 69-a
+        { category: "BM", q: "Informal organization enhances", options: ["Communication and morale", "Planning only", "Authority", "None of the above"], a: 0 }, // Key 70-a
+        { category: "BM", q: "Delegation requires", options: ["Clear communication", "Ambiguity", "Increased supervision", "Only policies"], a: 0 }, // Key 71-a
+        { category: "BM", q: "Authority without responsibility leads to", options: ["Inefficiency", "Effective management", "Proper planning", "Coordination"], a: 0 }, // Key 72-a
+        { category: "BM", q: "Responsibility without authority leads to", options: ["Frustration", "Efficiency", "Motivation", "Proper delegation"], a: 0 }, // Key 73-a
+        { category: "BM", q: "Effective planning is", options: ["Realistic and achievable", "Expensive", "Complex only", "Unclear"], a: 0 }, // Key 74-a
+        { category: "BM", q: "Principle of coordination states", options: ["Integration of activities", "Avoid delegation", "Ignore informal organization", "Only line authority"], a: 0 }, // Key 75-a
+
+        // --- BM UNIT 4 (Questions 1-75) ---
+        { category: "BM", q: "Decision-making is", options: ["Choosing the best alternative", "Motivating employees", "Planning objectives", "Delegating authority"], a: 0 }, // Key 1-a
+        { category: "BM", q: "First step in decision-making is", options: ["Identify the problem", "Evaluate alternatives", "Implement the decision", "Gather information"], a: 0 }, // Key 2-a
+        { category: "BM", q: "Decision-making involves", options: ["Alternatives, objectives, information, choice, implementation", "Budgeting only", "Organizing", "Motivation"], a: 0 }, // Key 3-a
+        { category: "BM", q: "Decision trees help in", options: ["Visualizing alternatives", "Budget control", "Team coordination", "Performance appraisal"], a: 0 }, // Key 4-a
+        { category: "BM", q: "SWOT analysis is used for", options: ["Evaluating alternatives", "Delegation", "Budgeting", "Informal communication"], a: 0 }, // Key 5-a
+        { category: "BM", q: "Cost-benefit analysis compares", options: ["Costs and expected benefits", "Employees and tasks", "Budgets only", "Plans only"], a: 0 }, // Key 6-a
+        { category: "BM", q: "Features of decision-making include", options: ["Goal-oriented, involves choice, continuous, requires risk assessment", "Only planning", "Authority delegation", "Motivation"], a: 0 }, // Key 7-a
+        { category: "BM", q: "Which is NOT a decision-making technique?", options: ["Brainstorming", "Delphi technique", "Budgeting", "Pareto analysis"], a: 2 }, // Key 8-c
+        { category: "BM", q: "Control ensures", options: ["Activities are executed as planned", "Informal communication", "Authority delegation", "Motivation"], a: 0 }, // Key 9-a
+        { category: "BM", q: "First step in control process is", options: ["Establish performance standards", "Compare performance", "Take corrective action", "Measure performance"], a: 0 }, // Key 10-a
+        { category: "BM", q: "Corrective action is taken to", options: ["Align performance with standards", "Reduce authority", "Increase workload", "Avoid delegation"], a: 0 }, // Key 11-a
+        { category: "BM", q: "Budgetary control is a technique of", options: ["Control", "Planning", "Decision-making", "Coordination"], a: 0 }, // Key 12-a
+        { category: "BM", q: "Effective control system should be", options: ["Integrated with planning", "Costly and complex", "Delayed", "Ignored"], a: 0 }, // Key 13-a
+        { category: "BM", q: "Key principle of control is", options: ["Timely feedback", "Ambiguity", "Centralization only", "No corrective action"], a: 0 }, // Key 14-a
+        { category: "BM", q: "Coordination means", options: ["Integrating efforts towards common goals", "Delegating authority", "Planning budgets", "Controlling only"], a: 0 }, // Key 15-a
+        { category: "BM", q: "Principles of coordination include", options: ["Direct involvement, clear objectives, timely communication, balance", "Only top management authority", "Ignoring informal groups", "Budgeting"], a: 0 }, // Key 16-a
+        { category: "BM", q: "Techniques of coordination include", options: ["Meetings, reports, committees, rules, information systems", "Only delegation", "Budget control", "Informal authority"], a: 0 }, // Key 17-a
+        { category: "BM", q: "Effective coordination ensures", options: ["Unity of effort", "Conflicts and confusion", "Reduced performance", "Delayed decision-making"], a: 0 }, // Key 18-a
+        { category: "BM", q: "Decision-making under certainty means", options: ["Outcomes are known", "Outcomes are unpredictable", "Requires group decision", "Only top managers decide"], a: 0 }, // Key 19-a
+        { category: "BM", q: "Decision-making under risk involves", options: ["Probable outcomes", "Certain outcomes", "No alternatives", "None of the above"], a: 0 }, // Key 20-a
+        { category: "BM", q: "Decision-making under uncertainty involves", options: ["Unknown outcomes", "Certain outcomes", "Probable outcomes", "Clear alternatives"], a: 0 }, // Key 21-a
+        { category: "BM", q: "Break-even analysis is used in", options: ["Control", "Coordination", "Decision-making", "Motivation"], a: 0 }, // Key 22-a
+        { category: "BM", q: "Performance appraisal is a technique of", options: ["Control", "Coordination", "Planning", "Decision-making"], a: 0 }, // Key 23-a
+        { category: "BM", q: "Statistical quality control is a technique of", options: ["Control", "Decision-making", "Planning", "Motivation"], a: 0 }, // Key 24-a
+        { category: "BM", q: "Budgetary control is", options: ["Quantitative", "Qualitative", "Strategic", "Tactical"], a: 0 }, // Key 25-a
+        { category: "BM", q: "Feedback in control ensures", options: ["Corrective action", "Delegation", "Authority", "Informal organization"], a: 0 }, // Key 26-a
+        { category: "BM", q: "Coordination is needed for", options: ["Harmony of activities", "Budgeting only", "Authority delegation", "Planning alone"], a: 0 }, // Key 27-a
+        { category: "BM", q: "Effective control system should be", options: ["Simple and reliable", "Complicated", "Informal", "Ambiguous"], a: 0 }, // Key 28-a
+        { category: "BM", q: "Direct involvement of top management in coordination ensures", options: ["Proper communication", "Confusion", "Delays", "Informal authority"], a: 0 }, // Key 29-a
+        { category: "BM", q: "Reports and feedback are used in coordination for", options: ["Information sharing", "Budgeting", "Decision-making", "Only control"], a: 0 }, // Key 30-a
+        { category: "BM", q: "Committees help in", options: ["Coordination", "Control only", "Planning only", "Delegation only"], a: 0 }, // Key 31-a
+        { category: "BM", q: "Informal groups can aid", options: ["Coordination", "Control", "Only planning", "None of the above"], a: 0 }, // Key 32-a
+        { category: "BM", q: "Techniques of decision-making include all EXCEPT", options: ["Brainstorming", "Delphi technique", "Budgeting", "Pareto analysis"], a: 2 }, // Key 33-c
+        { category: "BM", q: "Risk assessment is important in", options: ["Decision-making", "Planning", "Delegation", "Control"], a: 0 }, // Key 34-a
+        { category: "BM", q: "Continuous control ensures", options: ["Activities follow plan", "Authority is delegated", "Only motivation", "Informal coordination"], a: 0 }, // Key 35-a
+        { category: "BM", q: "Control process is linked with", options: ["Planning", "Decision-making", "Coordination", "Delegation"], a: 0 }, // Key 36-a
+        { category: "BM", q: "Principles of effective control include", options: ["Focus on critical points", "Ignoring performance", "Ambiguity", "Only rules"], a: 0 }, // Key 37-a
+        { category: "BM", q: "Feedback should be", options: ["Timely", "Delayed", "Ambiguous", "Ignored"], a: 0 }, // Key 38-a
+        { category: "BM", q: "Key element of coordination is", options: ["Integration of efforts", "Delegation", "Control", "Budgeting"], a: 0 }, // Key 39-a
+        { category: "BM", q: "Cost-benefit analysis is useful in", options: ["Decision-making", "Coordination", "Control", "Motivation"], a: 0 }, // Key 40-a
+        { category: "BM", q: "SWOT analysis evaluates", options: ["Strengths, Weaknesses, Opportunities, Threats", "Budgets only", "Authority", "Performance"], a: 0 }, // Key 41-a
+        { category: "BM", q: "Brainstorming encourages", options: ["Creative decision-making", "Budget control", "Coordination", "Monitoring"], a: 0 }, // Key 42-a
+        { category: "BM", q: "Pareto analysis helps in", options: ["Identifying vital issues", "Budgeting only", "Control", "Delegation"], a: 0 }, // Key 43-a
+        { category: "BM", q: "Delphi technique uses", options: ["Expert opinions", "Informal groups", "Budget data", "Rules"], a: 0 }, // Key 44-a
+        { category: "BM", q: "Coordination is a function of", options: ["All management activities", "Only top management", "Supervisors only", "Employees only"], a: 0 }, // Key 45-a
+        { category: "BM", q: "Effective control reduces", options: ["Deviations from plan", "Planning", "Coordination", "Decision-making"], a: 0 }, // Key 46-a
+        { category: "BM", q: "Control is", options: ["Monitoring activities and correcting deviations", "Planning only", "Delegation only", "Motivation only"], a: 0 }, // Key 47-a
+        { category: "BM", q: "Decision-making is essential for", options: ["Achieving organizational goals", "Only controlling budgets", "Coordination only", "Delegation only"], a: 0 }, // Key 48-a
+        { category: "BM", q: "Coordination ensures", options: ["Harmony among departments", "Increased hierarchy", "Reduced planning", "Only control"], a: 0 }, // Key 49-a
+        { category: "BM", q: "Effective control should be", options: ["Economical", "Expensive", "Complicated", "Ignored"], a: 0 }, // Key 50-a
+        { category: "BM", q: "Control standards are", options: ["Benchmarks for performance", "Informal guidelines", "Only budget figures", "None of the above"], a: 0 }, // Key 51-a
+        { category: "BM", q: "Coordination improves", options: ["Efficiency and morale", "Only budgets", "Control process", "Authority"], a: 0 }, // Key 52-a
+        { category: "BM", q: "Management by exception is a control technique that", options: ["Focuses on significant deviations", "Monitors everything", "Ignores important issues", "Delegates responsibility"], a: 0 }, // Key 53-a
+        { category: "BM", q: "Standard operating procedures help in", options: ["Control and coordination", "Motivation", "Planning only", "Informal management"], a: 0 }, // Key 54-a
+        { category: "BM", q: "Reports in coordination serve to", options: ["Share information", "Reduce authority", "Avoid delegation", "None of the above"], a: 0 }, // Key 55-a
+        { category: "BM", q: "Timely feedback is", options: ["Essential for corrective action", "Optional", "Not important", "Only for informal groups"], a: 0 }, // Key 56-a
+        { category: "BM", q: "Effective decision-making reduces", options: ["Risk and uncertainty", "Authority", "Planning", "Coordination"], a: 0 }, // Key 57-a
+        { category: "BM", q: "Control is linked with", options: ["Planning", "Motivation", "Delegation", "Coordination only"], a: 0 }, // Key 58-a
+        { category: "BM", q: "Coordination promotes", options: ["Unity of effort", "Confusion", "Delays", "None of the above"], a: 0 }, // Key 59-a
+        { category: "BM", q: "Decision-making under certainty involves", options: ["Known outcomes", "Probable outcomes", "Unknown outcomes", "Delays"], a: 0 }, // Key 60-a
+        { category: "BM", q: "Decision-making under risk involves", options: ["Probable outcomes", "Certain outcomes", "Unknown outcomes", "Ambiguity"], a: 0 }, // Key 61-a
+        { category: "BM", q: "Decision-making under uncertainty involves", options: ["Unknown outcomes", "Certain outcomes", "Probable outcomes", "All of the above"], a: 0 }, // Key 62-a
+        { category: "BM", q: "Budgetary control is primarily a", options: ["Quantitative control technique", "Qualitative technique", "Coordination technique", "Informal method"], a: 0 }, // Key 63-a
+        { category: "BM", q: "Inventory control is a technique of", options: ["Control", "Coordination", "Planning", "Motivation"], a: 0 }, // Key 64-a
+        { category: "BM", q: "Break-even analysis helps managers in", options: ["Decision-making", "Coordination", "Only planning", "Motivation"], a: 0 }, // Key 65-a
+        { category: "BM", q: "Statistical quality control ensures", options: ["Standards are met", "Decisions are delayed", "Only budgeting", "Informal communication"], a: 0 }, // Key 66-a
+        { category: "BM", q: "Control process includes all EXCEPT", options: ["Ignoring deviations", "Establishing standards", "Measuring performance", "Taking corrective action"], a: 0 }, // Key 67-a
+        { category: "BM", q: "Coordination requires", options: ["Communication and cooperation", "Authority only", "Control only", "Delegation only"], a: 0 }, // Key 68-a
+        { category: "BM", q: "Committees enhance coordination by", options: ["Collective decision-making", "Avoiding communication", "Delegating budgets", "Only planning"], a: 0 }, // Key 69-a
+        { category: "BM", q: "Information systems help in", options: ["Coordination", "Motivation only", "Authority only", "Planning only"], a: 0 }, // Key 70-a
+        { category: "BM", q: "Effective control is", options: ["Timely, economical, simple", "Complex and costly", "Informal", "Ambiguous"], a: 0 }, // Key 71-a
+        { category: "BM", q: "Control ensures", options: ["Organizational goals are achieved", "Only delegation", "Only planning", "Motivation only"], a: 0 }, // Key 72-a
+        { category: "BM", q: "Coordination reduces", options: ["Conflicts and duplication of efforts", "Planning", "Authority", "Control"], a: 0 }, // Key 73-a
+        { category: "BM", q: "Feedback mechanism in control helps in", options: ["Correcting deviations", "Ignoring errors", "Reducing communication", "Delegation"], a: 0 }, // Key 74-a
+        { category: "BM", q: "Main objective of coordination is", options: ["Harmony in organizational activities", "Budgeting only", "Planning only", "Motivation only"], a: 0 } // Key 75-a
+        
+    ];
+
+    const quizArea = document.getElementById('quiz-area');
+    const submitBtn = document.getElementById('submit-btn');
+    const scoreDisplay = document.getElementById('score-display');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    let currentQuestions = [...allQuestions];
+
+    function loadQuiz(filter = 'all') {
+        quizArea.innerHTML = '';
+        scoreDisplay.style.display = 'none';
+        
+        if (filter === 'all') {
+            currentQuestions = [...allQuestions];
+        } else {
+            currentQuestions = allQuestions.filter(q => q.category === filter);
+        }
+
+        currentQuestions.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            
+            const html = `
+                <span class="category-tag">${item.category}</span>
+                <div class="question-text">${index + 1}. ${item.q}</div>
+                <ul class="options">
+                    ${item.options.map((opt, i) => `
+                        <li class="option-item">
+                            <label class="option-label" id="q${index}_opt${i}">
+                                <input type="radio" name="q${index}" value="${i}">
+                                ${opt}
+                            </label>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+            card.innerHTML = html;
+            quizArea.appendChild(card);
+        });
+    }
+
+    function calculateScore() {
+        let score = 0;
+        currentQuestions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const labels = document.querySelectorAll(`[name="q${index}"]`);
+            
+            // Reset styles
+            labels.forEach(radio => {
+                document.getElementById(`q${index}_opt${radio.value}`).classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            if (selected) {
+                const val = parseInt(selected.value);
+                const selectedLabel = document.getElementById(`q${index}_opt${val}`);
+                const correctLabel = document.getElementById(`q${index}_opt${item.a}`);
+
+                if (val === item.a) {
+                    score++;
+                    selectedLabel.classList.add('correct-answer');
+                } else {
+                    selectedLabel.classList.add('wrong-answer');
+                    correctLabel.classList.add('correct-answer');
+                }
+            } else {
+                // Show correct answer if skipped
+                const correctLabel = document.getElementById(`q${index}_opt${item.a}`);
+                correctLabel.classList.add('correct-answer');
+            }
+        });
+
+        scoreDisplay.innerHTML = `You scored ${score} out of ${currentQuestions.length} (${Math.round(score/currentQuestions.length*100)}%)`;
+        scoreDisplay.style.display = 'block';
+        scoreDisplay.scrollIntoView({behavior: 'smooth'});
+    }
+
+    function filterQuestions(category) {
+        // Update active button state
+        filterBtns.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        loadQuiz(category);
+    }
+
+    // Initialize
+    loadQuiz();
+
+</script>
+
+</body>
+</html>
