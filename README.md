@@ -1,67 +1,55 @@
-# Comprehensive Exam Quiz
+# 📚 Comprehensive Exam Quiz
 
-A comprehensive interactive quiz application covering three key subjects: Computing & AI Tools (CAT), Business Accounting (BBA), and Business Management (BM).
+A comprehensive interactive quiz application covering Business Management (BM), Business Accounting (BBA), and Computing & AI Tools (CAT).
 
-## 📚 Coverage
+## 🎯 Features
 
-### Computing & AI Tools (CAT) - 29 Questions
-- Data Analytics and Business Intelligence
-- BI Tools: Power BI, Tableau, Looker Studio
-- Data Visualization and Storytelling
-- KPIs and Dashboard Development
-- Predictive and Prescriptive Analytics
+- **226 Total Questions** across 3 subjects
+- **Interactive Quiz Interface** with real-time feedback
+- **Category Filtering** (All Questions, CAT, BBA, BM)
+- **Instant Scoring** with percentage calculation
+- **Visual Answer Feedback** (correct/incorrect highlighting)
+- **Responsive Design** for all devices
 
-### Business Accounting (BBA) - 58 Questions
-- Final Accounts Preparation
-- Trading and P&L Accounts
-- Balance Sheet Analysis
-- Depreciation Methods (SLM & WDV)
-- Bank Reconciliation Statements
-- Bills of Exchange
-- Adjusting Entries
+## 📊 Question Breakdown
 
-### Business Management (BM) - 139 Questions
-- **Unit 3**: Planning, Organizing, Authority & Responsibility
-- **Unit 4**: Decision-Making, Control Systems, Coordination
-- MBO (Management by Objectives)
-- Organizational Structures
-- SWOT Analysis and Decision Techniques
+- **CAT**: Computing & AI Tools (29 questions)
+- **BBA**: Business Accounting (58 questions) 
+- **BM**: Business Management (139 questions)
+  - Planning & Organizing concepts
+  - Decision-Making techniques
+  - Control & Coordination principles
+  - Units 3 & 4 comprehensive coverage
 
-## 🚀 Features
+## 🚀 Live Demo
 
-- **Category Filtering**: Practice specific subjects or take comprehensive exam
-- **Interactive Interface**: Clean, responsive design with real-time feedback
-- **Smart Scoring**: Instant results with percentage calculation
-- **Answer Validation**: Visual feedback for correct/incorrect answers
-- **226 Total Questions**: Extensive coverage for thorough preparation
+Visit the quiz: [https://adi-0007.github.io/quiz/](https://adi-0007.github.io/quiz/)
 
-## 🎯 Usage
+## 🛠️ Technologies Used
 
-1. Open `quiz.html` in any modern web browser
-2. Select category filter (All/CAT/BBA/BM) or take the full exam
-3. Answer questions and click "Submit Exam" for results
-4. Review incorrect answers with highlighted correct options
+- HTML5
+- CSS3 (Custom Variables & Flexbox)
+- Vanilla JavaScript
+- Responsive Web Design
 
-## 📊 Statistics
+## 📱 Usage
 
-- **Total Questions**: 226
-- **CAT Questions**: 29 (13%)
-- **BBA Questions**: 58 (26%) 
-- **BM Questions**: 139 (61%)
+1. **Choose Category**: Filter by subject or take the complete exam
+2. **Answer Questions**: Select your answers for each question
+3. **Submit & Review**: Get instant results with detailed feedback
+4. **Study Mode**: Review correct answers for missed questions
 
-## 🛠️ Technical Stack
+## 🎓 Perfect For
 
-- Pure HTML5, CSS3, and Vanilla JavaScript
-- Responsive design for all devices
-- No external dependencies
-- Offline-capable
+- Business Management students
+- Accounting exam preparation
+- Computing & AI Tools assessment
+- Comprehensive revision sessions
 
-## 📝 Question Sources
+## 📄 License
 
-- CAT: Computing & AI Tools Mock Internals
-- BBA: Business Accounting Revision MCQs
-- BM: Management Units 3 & 4 Practice Questions
+This project is open source and available under the [MIT License](LICENSE).
 
 ---
 
-**Perfect for**: Students preparing for comprehensive business and technology exams, professionals brushing up on core concepts, or anyone looking to test their knowledge across these domains.
+**Created for academic purposes** • **Interactive Learning Tool** • **Comprehensive Coverage**
